@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, Field, HttpUrl
 
 
@@ -19,4 +21,4 @@ class SiteSourceUpdate(BaseModel):
 
 class SiteSourceOut(SiteSourceBase):
     """Схема для вывода источника"""
-    pass
+    last_post_at: datetime | None = None
