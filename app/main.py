@@ -6,7 +6,8 @@ from fastapi.responses import JSONResponse
 from app.dependencies import init_redis_pool
 
 from app.utils.logging import setup_logging, get_logger
-from app.api.v1 import keywords, site_sources, tg_sources, posts, generate  # импортируем роутеры по мере готовности
+from app.api.v1 import keywords, site_sources, tg_sources, posts, filtered_posts, history, \
+    generate  # импортируем роутеры по мере готовности
 from app.utils.initialization import initialize_default_settings
 
 
@@ -58,12 +59,10 @@ app = FastAPI(
 # --- Подключаем роутеры (по мере реализации) --------------------------
 app.include_router(keywords.router, prefix="/api/v1", tags=["keywords"])
 app.include_router(site_sources.router, prefix="/api/v1", tags=["site_sources"])
-
 # app.include_router(tg_sources.router, prefix="/api/v1", tags=["tg_sources"])
 app.include_router(posts.router, prefix="/api/v1", tags=["posts"])
-app.include_router(posts.router, prefix="/api/v1", tags=["filtered_posts"])
-
-
+app.include_router(filtered_posts.router, prefix="/api/v1", tags=["filtered_posts"])
+app.include_router(history.router, prefix="/api/v1", tags=["history"])
 # app.include_router(generate.router, prefix="/api/v1", tags=["generate"])
 
 
