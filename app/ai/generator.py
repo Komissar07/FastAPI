@@ -1,0 +1,60 @@
+from app.config import settings
+from app.schemas.generate import GenerateResponse
+from app.utils.logging import get_logger
+from openai import OpenAI
+
+logger = get_logger(__name__)
+
+
+def ai_generate_post(title: str, summary: str, max_retries: int = 3) -> GenerateResponse:
+    """
+    Возвращает (новый_заголовок, сгенерированный_пост)
+    """
+    if not title or not summary:
+        raise ValueError("Title и summary обязательны")
+
+    prompt = (
+        f"Сделай яркий, лаконичный и интересный пост для Telegram-канала на основе новости.\n"
+        f"Заголовок новости: {title}\n"
+        f"Краткое содержание: {summary}\n\n"
+        "Требования:\n"
+        "• 5-7 предложений максимум\n"
+        "• Добавь 2–4 релевантных emoji\n"
+        "• Стиль живой, как у хорошего Telegram-канала\n"
+        "• Не используй слова «дорогие друзья» и «новость дня»\n"
+        'В ответе отдели новый заголовок от текста тройным символом |||'
+    )
+
+    try:
+        with OpenAI(api_key=settings.ai_api_key, base_url=settings.ai_url) as client:
+            response = client.responses.create(
+                model="gpt-4o-mini",
+                input=prompt,
+            )
+
+            generated_text = response.output[0].content[0].text
+
+            lines = generated_text.strip().split("|||", 1)
+            new_title = lines[0].strip("# *").strip() if lines else title
+            post_text = lines[1].strip() if len(lines) > 1 else generated_text
+
+            logger.info(f"AI успешно сгенерировал пост для: {title[:50]}...")
+
+            return GenerateResponse(
+                original_title=title,
+                new_title=new_title,
+                generated_post=post_text,
+            )
+
+
+    except Exception:
+        logger.exception("Неизвестная ошибка при генерации AI")
+        raise
+
+
+if __name__ == "__main__":
+    params = {
+        "title": "Фреймворк FastAPI выходит на лидирующие позиции",
+        "summary": "Фреймворк FastAPI стремительно выходит на лидирующие позиции среди инструментов для разработки веб-приложений на Python."
+    }
+    print(ai_generate_post(**params))
