@@ -23,6 +23,7 @@ class Settings(BaseModel):
     tg_sources: list[str] = TG_SOURCES
     site_sources: list[dict] = SITE_SOURCES
     log_level: str = "INFO"
+    max_news_per_source_per_run: int = MAX_NEWS_PER_SOURCE_PER_RUN
 
 
 settings = Settings.model_validate({})  # просто для валидации типов
