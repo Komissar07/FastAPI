@@ -18,7 +18,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # --- Настройка логирования (один раз при старте) -------------------
     setup_logging()
     logger = get_logger(__name__)
-    logger.info("Запуск приложения aibot ...")
+    logger.info("Запуск приложения...")
 
     # --- Инициализация Redis -------------------------------------------
     redis_initialized = False
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     yield
 
     # --- Shutdown ----------------------------------------------------
-    logger.info("Остановка приложения ...")
+    logger.info("Остановка приложения...")
     if redis_initialized:
         try:
             redis = getattr(app.state, "redis", None)
