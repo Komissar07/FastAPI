@@ -10,3 +10,8 @@ class GenerateResponse(BaseModel):
     original_title: str
     new_title: str
     generated_post: str
+
+
+class GeneratedPostOut(GenerateResponse):
+    key: str = Field(..., description="Redis-ключ записи")
+    hash: str = Field(..., description="MD5 хеш оригинала")
