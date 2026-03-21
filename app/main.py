@@ -63,7 +63,7 @@ app.include_router(site_sources.router, prefix="/api/v1", tags=["site_sources"])
 app.include_router(posts.router, prefix="/api/v1", tags=["posts"])
 app.include_router(filtered_posts.router, prefix="/api/v1", tags=["filtered_posts"])
 app.include_router(history.router, prefix="/api/v1", tags=["history"])
-# app.include_router(generate.router, prefix="/api/v1", tags=["generate"])
+app.include_router(generate.router, prefix="/api/v1", tags=["generate"])
 
 
 @app.get("/health", response_model=dict, tags=["system"])
