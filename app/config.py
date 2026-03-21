@@ -7,6 +7,7 @@ try:
         AI_URL, AI_API_KEY, REDIS_URL,
         PARSING_INTERVAL_MINUTES, KEYWORDS,
         TG_SOURCES, SITE_SOURCES,
+        MAX_NEWS_PER_SOURCE_PER_RUN,
     )
 except ImportError:
     raise ImportError("local_settings.py не найден в корне проекта")

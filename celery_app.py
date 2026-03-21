@@ -9,6 +9,7 @@ celery_app = Celery(
         # сюда будем добавлять задачи
         "app.tasks.parse_sites",
         "app.tasks.filter",
+        "app.tasks.generate",
     ],
 
 )
