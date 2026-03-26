@@ -3,7 +3,7 @@ from local_settings import *  # noqa
 
 try:
     from local_settings import (
-        API_ID, API_HASH, CHANNEL_USERNAME,
+        API_ID, API_HASH, TG_SESSION, CHANNEL_USERNAME,
         AI_URL, AI_API_KEY, REDIS_URL,
         PARSING_INTERVAL_MINUTES, KEYWORDS,
         TG_SOURCES, SITE_SOURCES,
@@ -14,9 +14,10 @@ except ImportError:
 
 
 class Settings(BaseModel):
-    telegram_api_id: int = API_ID
-    telegram_api_hash: str = API_HASH
-    target_channel: str = CHANNEL_USERNAME
+    tg_api_id: int = API_ID
+    tg_api_hash: str = API_HASH
+    tg_session: str = TG_SESSION
+    tg_channel: str = CHANNEL_USERNAME
     ai_url: str = AI_URL
     ai_api_key: str = AI_API_KEY
     redis_url: str = REDIS_URL
