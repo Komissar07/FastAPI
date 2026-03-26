@@ -4,8 +4,9 @@ from celery_app import celery_app
 from app.tasks.parse_sites import parse_site_task
 from app.tasks.parse_tg import parse_tg_task
 from app.tasks.filter import filter_posts_task
-from app.redis_sync import get_sync_redis
 from app.tasks.generate import generate_post_task
+from app.tasks.publish import post_to_channel_task
+from app.redis_sync import get_sync_redis
 
 
 def get_all_sites_names():
@@ -49,7 +50,6 @@ def main():
     print(f'Всего сохранено "сырых" постов: {sum(total)}')
 
     # --- Фильтрация --------------------------------------------------
-
     filter_result = filter_posts_task.apply_async()
     print("Фильтрация запущена. Ждём результата...")
 
@@ -57,7 +57,6 @@ def main():
     print(f"Отфильтровано: {filtered_count}")
 
     # --- Запуск генерации постов -------------------------------------
-
     redis = get_sync_redis()
     filtered_keys = redis.keys("news:filtered:*")
 
@@ -78,6 +77,27 @@ def main():
             print(f"Генерация завершена. Успешно сгенерировано: {total_generated}")
         except Exception as e:
             print(f"Ошибка при генерации: {type(e).__name__}: {e}")
+
+        # --- Запуск публикации постов -------------------------------------
+        generated_keys = redis.keys("news:generated:*")
+
+        if not generated_keys:
+            print("Нет сгенерированных новостей для публикации")
+        else:
+            print(f"Найдено сгенерированных новостей: {len(generated_keys)}")
+            publish_group = group(
+                post_to_channel_task.s(
+                    key.decode("utf-8") if isinstance(key, bytes) else key
+                )
+                for key in generated_keys
+            )
+
+            try:
+                pub_counts = publish_group.apply_async().get(timeout=600)
+                total_published = sum(x or 0 for x in pub_counts)
+                print(f"Публикация завершена. Успешно опубликовано: {total_published}")
+            except Exception as e:
+                print(f"Ошибка при публикации: {type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":

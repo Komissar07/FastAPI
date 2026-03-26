@@ -11,6 +11,7 @@ celery_app = Celery(
         "app.tasks.parse_tg",
         "app.tasks.filter",
         "app.tasks.generate",
+        "app.tasks.publish",
     ],
 
 )
