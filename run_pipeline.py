@@ -2,12 +2,13 @@ from celery import group, chain
 
 from celery_app import celery_app
 from app.tasks.parse_sites import parse_site_task
+from app.tasks.parse_tg import parse_tg_task
 from app.tasks.filter import filter_posts_task
 from app.redis_sync import get_sync_redis
 from app.tasks.generate import generate_post_task
 
 
-def get_all_source_names():
+def get_all_sites_names():
     redis = get_sync_redis()
     keys = redis.keys("site_sources:*")
     return [
@@ -16,17 +17,27 @@ def get_all_source_names():
     ]
 
 
+def get_all_tg_names():
+    redis = get_sync_redis()
+    keys = redis.keys("tg_sources:*")
+    return [
+        key.split(":")[1]
+        for key in keys
+    ]
+
+
 def main():
     # --- Парсинг -----------------------------------------------------
-    source_names = get_all_source_names()
+    source_site_names = get_all_sites_names()
+    source_tg_names = get_all_tg_names()
 
-    if not source_names:
+    if not (source_site_names or source_tg_names):
         print("Нет источников")
         return
 
     parse_group = group(
-        parse_site_task.s(source_name=name)
-        for name in source_names
+        [parse_site_task.s(source_name=name) for name in source_site_names] +
+        [parse_tg_task.s(source_name=name) for name in source_tg_names]
     )
 
     result = parse_group.apply_async()

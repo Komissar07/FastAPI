@@ -10,8 +10,8 @@ def ai_generate_post(title: str, summary: str) -> GenerateResponse:
     """
     Возвращает (новый_заголовок, сгенерированный_пост)
     """
-    if not title or not summary:
-        raise ValueError("Title и summary обязательны")
+    if not title.strip() + summary.strip():
+        raise ValueError("Title или summary обязательны")
 
     prompt = (
         f"Сделай яркий, лаконичный и интересный пост для Telegram-канала на основе новости.\n"
