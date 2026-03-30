@@ -44,7 +44,7 @@ def generate_post_task(self, filtered_key: str):
         source = data.get("source", "unknown")
         published_at_str = data.get("published_at", "")
 
-        if not title or not summary:
+        if not summary:
             logger.error(f"Недостаточно данных для генерации: {filtered_key}")
             return 0
 
@@ -53,10 +53,15 @@ def generate_post_task(self, filtered_key: str):
         response: GenerateResponse = ai_generate_post(title, summary)
 
         content_hash = hashlib.md5(
-            f"{title}{summary}{published_at_str}".encode()
+            f"{title}{summary}".encode()
         ).hexdigest()[:16]
 
         generated_key = f"{GENERATED_PREFIX}:{source}:{content_hash}"
+
+        # Добавляем защиту от повторной генерации
+        if redis.exists(generated_key):
+            logger.info(f"Пост уже был сгенерирован ранее → {generated_key}")
+            return 1
 
         redis.hset(
             generated_key,
@@ -70,8 +75,8 @@ def generate_post_task(self, filtered_key: str):
             },
         )
         redis.expire(generated_key, GENERATED_TTL)
-
-        logger.info(f"Сгенерированный пост сохранён → {generated_key}")
+        deleted = redis.delete(filtered_key)
+        logger.info(f"Сгенерированный пост сохранён → {generated_key} | filtered удалён: {deleted}")
         return 1
 
     except Exception as e:
