@@ -1,32 +1,27 @@
+import asyncio
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from app.config import settings
 from app.utils.logging import get_logger
-from pathlib import Path
 
 logger = get_logger(__name__)
 
 
-# BASE_DIR = Path(__file__).resolve().parent.parent  # подстрой под структуру
-# SESSION_PATH = BASE_DIR / "tg_session"
-# SESSION_FILE = SESSION_PATH.with_suffix(".session")
-#
-# print("SESSION FILE:", SESSION_FILE)
-# print("EXISTS:", SESSION_FILE.exists())
-
-
 def pars_tg_channel(channel: str):
-    with TelegramClient(StringSession(settings.tg_session), settings.tg_api_id, settings.tg_api_hash) as client:
-        posts = []
-        for msg in client.iter_messages(channel, limit=settings.max_news_per_source_per_run):
-            posts.append({
-                "title": '',
-                "link": f"https://t.me/{channel}/{msg.id}",
-                "summary": msg.text,
-                "published_at": msg.date
-            })
+    async def _parse():
+        async with TelegramClient(StringSession(settings.tg_session), settings.tg_api_id, settings.tg_api_hash) as client:
+            posts = []
+            async for msg in client.iter_messages(channel, limit=settings.max_news_per_source_per_run):
+                posts.append({
+                    "title": '',
+                    "link": f"https://t.me/{channel}/{msg.id}",
+                    "summary": msg.text,
+                    "published_at": msg.date
+                })
 
-    return posts
+        return posts
+
+    return asyncio.run(_parse())
 
 
 if __name__ == '__main__':
