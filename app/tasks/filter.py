@@ -5,10 +5,12 @@
 """
 
 import hashlib
+
 from celery import shared_task
 
 from app.redis_sync import get_sync_redis
-from app.services.keyword_service import get_all_keywords  # сервис для ключевых слов
+from app.services.keyword_service import \
+    get_all_keywords  # сервис для ключевых слов
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)

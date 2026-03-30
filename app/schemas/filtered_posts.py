@@ -1,7 +1,8 @@
 """Схемы для представления отфильтрованных новостей в API."""
 
-from pydantic import BaseModel, HttpUrl
 from datetime import datetime
+
+from pydantic import BaseModel, HttpUrl
 
 
 class NewsItemOut(BaseModel):

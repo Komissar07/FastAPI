@@ -1,7 +1,8 @@
 """Схемы для просмотра истории дедупликации."""
 
-from pydantic import BaseModel
 from datetime import datetime
+
+from pydantic import BaseModel
 
 
 class DupHistoryOut(BaseModel):

@@ -4,17 +4,15 @@
 константы используемые проектом (ключи API, список источников и т.п.).
 """
 
-from pydantic import BaseModel
 from local_settings import *  # noqa
+from pydantic import BaseModel
 
 try:
-    from local_settings import (
-        API_ID, API_HASH, TG_SESSION, CHANNEL_USERNAME,
-        AI_URL, AI_API_KEY, REDIS_URL,
-        PARSING_INTERVAL_MINUTES, KEYWORDS,
-        TG_SOURCES, SITE_SOURCES,
-        MAX_NEWS_PER_SOURCE_PER_RUN,
-    )
+    from local_settings import (AI_API_KEY, AI_URL, API_HASH, API_ID,
+                                CHANNEL_USERNAME, KEYWORDS,
+                                MAX_NEWS_PER_SOURCE_PER_RUN,
+                                PARSING_INTERVAL_MINUTES, REDIS_URL,
+                                SITE_SOURCES, TG_SESSION, TG_SOURCES)
 except ImportError:
     raise ImportError("local_settings.py не найден в корне проекта")
 

@@ -4,11 +4,8 @@
 сохранение отфильтрованных записей.
 """
 
-from app.services.dedup_service import (
-    generate_content_hash,
-    is_duplicate,
-    save_filtered,
-)
+from app.services.dedup_service import (generate_content_hash, is_duplicate,
+                                        save_filtered)
 from app.services.keyword_service import matches_keywords
 
 

@@ -4,14 +4,13 @@
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-
-from app.dependencies import get_redis
-from app.schemas.keywords import KeywordCreate, KeywordUpdate, KeywordOut
-from app.utils.logging import get_logger
 from starlette.concurrency import run_in_threadpool
 
+from app.dependencies import get_redis
 from app.redis_sync import get_sync_redis
+from app.schemas.keywords import KeywordCreate, KeywordOut, KeywordUpdate
 from app.services.keyword_service import get_all_keywords
+from app.utils.logging import get_logger
 
 logger = get_logger(__name__)
 

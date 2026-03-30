@@ -1,7 +1,8 @@
 """API для доступа к отфильтрованным новостям."""
 
-from fastapi import APIRouter, Depends, Query, HTTPException, status
 from datetime import datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.dependencies import get_redis
 from app.schemas.posts import PostsItemOut

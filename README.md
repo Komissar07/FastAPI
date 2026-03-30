@@ -131,7 +131,7 @@ SITE_SOURCES = [
 
 ```bash
 # Через Docker Compose
-docker-compose up -d
+docker compose up --build
 
 # Или напрямую (если Redis установлен)
 redis-server

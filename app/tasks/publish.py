@@ -5,10 +5,11 @@
 """
 
 import time
+
 from celery import shared_task
 
-from app.telegram.publisher import post_to_channel
 from app.redis_sync import get_sync_redis
+from app.telegram.publisher import post_to_channel
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)

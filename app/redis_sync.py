@@ -7,6 +7,7 @@ Redis-клиента (`redis.Redis`) — удобна для использов�
 """
 
 import redis
+
 from app.config import settings
 from app.utils.logging import get_logger
 

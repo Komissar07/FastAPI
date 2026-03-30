@@ -5,8 +5,9 @@
 их в Redis в виде «сырых» записей.
 """
 
-from celery import shared_task
 from datetime import datetime
+
+from celery import shared_task
 
 from app.config import settings
 from app.news_parser.telegram import pars_tg_channel

@@ -10,13 +10,14 @@
 как вспомогательные утилиты для получения списка источников из Redis.
 """
 
-from celery import shared_task, group, chord, chain
-from app.tasks.parse_sites import parse_site_task
-from app.tasks.parse_tg import parse_tg_task
+from celery import chain, chord, group, shared_task
+
+from app.redis_sync import get_sync_redis
 from app.tasks.filter import filter_posts_task
 from app.tasks.generate import generate_post_task
+from app.tasks.parse_sites import parse_site_task
+from app.tasks.parse_tg import parse_tg_task
 from app.tasks.publish import publish_to_telegram_task
-from app.redis_sync import get_sync_redis
 
 
 def get_all_sites_names():

@@ -4,8 +4,9 @@
 источника, извлекает новости и сохраняет их в Redis в виде «сырых» записей.
 """
 
-from celery import shared_task
 from datetime import datetime
+
+from celery import shared_task
 
 from app.config import settings
 from app.news_parser.sites import parse_rss

@@ -9,12 +9,13 @@ from typing import AsyncGenerator
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
-from app.dependencies import init_redis_pool
 
-from app.utils.logging import setup_logging, get_logger
-from app.api.v1 import keywords, site_sources, tg_sources, posts, filtered_posts, history, \
-    generate  # импортируем роутеры по мере готовности
+from app.api.v1 import generate  # импортируем роутеры по мере готовности
+from app.api.v1 import (filtered_posts, history, keywords, posts, site_sources,
+                        tg_sources)
+from app.dependencies import init_redis_pool
 from app.utils.initialization import initialize_default_settings
+from app.utils.logging import get_logger, setup_logging
 
 
 @asynccontextmanager

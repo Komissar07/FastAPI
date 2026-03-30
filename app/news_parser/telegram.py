@@ -1,8 +1,10 @@
 """Парсер сообщений из Telegram-каналов с помощью Telethon."""
 
 import asyncio
+
 from telethon import TelegramClient
 from telethon.sessions import StringSession
+
 from app.config import settings
 from app.utils.logging import get_logger
 

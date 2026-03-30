@@ -5,10 +5,11 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from starlette.concurrency import run_in_threadpool
+
 from app.dependencies import get_redis
 from app.redis_sync import get_sync_redis
+from app.schemas.tg_sources import TgSourceCreate, TgSourceOut, TgSourceUpdate
 from app.services.source_service import get_all_tg_sources
-from app.schemas.tg_sources import TgSourceCreate, TgSourceUpdate, TgSourceOut
 from app.utils.logging import get_logger
 
 logger = get_logger(__name__)

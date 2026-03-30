@@ -6,6 +6,7 @@
 
 import hashlib
 from datetime import datetime
+
 from celery import shared_task
 
 from app.ai.generator import ai_generate_post

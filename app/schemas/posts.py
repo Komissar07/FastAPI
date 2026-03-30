@@ -1,7 +1,8 @@
 """Схемы для представления сырых постов (news:raw) в API."""
 
-from pydantic import BaseModel
 from datetime import datetime
+
+from pydantic import BaseModel
 
 
 class PostsItemOut(BaseModel):

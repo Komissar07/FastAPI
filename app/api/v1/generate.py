@@ -1,11 +1,12 @@
 """API для ручной генерации и просмотра сгенерированных постов."""
 
-from fastapi import APIRouter, HTTPException, status, Query, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from starlette.concurrency import run_in_threadpool
 
-from app.dependencies import get_redis
-from app.schemas.generate import GenerateRequest, GenerateResponse, GeneratedPostOut
 from app.ai.generator import ai_generate_post
+from app.dependencies import get_redis
+from app.schemas.generate import (GeneratedPostOut, GenerateRequest,
+                                  GenerateResponse)
 from app.utils.logging import get_logger
 
 GENERATED_PREFIX = "news:generated"

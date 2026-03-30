@@ -4,10 +4,11 @@
 ответ в виде схемы GenerateResponse.
 """
 
+from openai import OpenAI
+
 from app.config import settings
 from app.schemas.generate import GenerateResponse
 from app.utils.logging import get_logger
-from openai import OpenAI
 
 logger = get_logger(__name__)
 

@@ -1,9 +1,9 @@
 """Pydantic-схемы для представления Telegram-источников."""
 
+from datetime import datetime
 from typing import Annotated
 
 from pydantic import BaseModel, Field
-from datetime import datetime
 
 
 class TgSourceBase(BaseModel):

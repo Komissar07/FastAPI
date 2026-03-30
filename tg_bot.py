@@ -5,8 +5,10 @@
 """
 
 import asyncio
+
 from telethon import TelegramClient
 from telethon.sessions import StringSession
+
 from app.config import settings
 
 

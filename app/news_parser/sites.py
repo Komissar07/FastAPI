@@ -4,10 +4,10 @@
 лент в единый формат постов: dict с ключами title, link, summary, published_at.
 """
 
-import httpx
-import feedparser
 from datetime import datetime
 
+import feedparser
+import httpx
 from bs4 import BeautifulSoup
 
 
