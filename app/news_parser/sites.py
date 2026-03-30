@@ -1,3 +1,9 @@
+"""Парсинг веб-сайтов и RSS-лент.
+
+Модуль содержит утилиты для извлечения чистого текста из HTML и парсинга RSS
+лент в единый формат постов: dict с ключами title, link, summary, published_at.
+"""
+
 import httpx
 import feedparser
 from datetime import datetime
@@ -6,6 +12,14 @@ from bs4 import BeautifulSoup
 
 
 def html_to_text(html: str) -> str:
+    """Извлечь текст из HTML, удаляя изображения и ссылки.
+
+    Args:
+        html (str): HTML-контент статьи/аннотации.
+
+    Returns:
+        str: Очищенный текст без тегов, ссылок и картинок.
+    """
     soup = BeautifulSoup(html, "html.parser")
     # Удаляем все картинки
     for img in soup.find_all("img"):
@@ -18,6 +32,14 @@ def html_to_text(html: str) -> str:
 
 
 def parse_rss(url: str):
+    """Скачать и распарсить RSS-ленту, вернуть список постов.
+
+    Args:
+        url (str): URL RSS-ленты.
+
+    Returns:
+        list[dict]: Список постов, каждый пост содержит 'title', 'link', 'summary', 'published_at'.
+    """
     with httpx.Client(timeout=10, follow_redirects=True) as client:
         r = client.get(url)
         r.raise_for_status()

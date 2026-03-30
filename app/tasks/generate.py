@@ -1,3 +1,9 @@
+"""Задачи генерации постов с помощью AI.
+
+Содержит логику вызова модуля `app.ai.generator` и сохранения результатов
+в Redis с префиксом `news:generated:`.
+"""
+
 import hashlib
 from datetime import datetime
 from celery import shared_task
@@ -14,7 +20,17 @@ GENERATED_PREFIX = "news:generated"
 
 
 def _decode_redis_hash(raw_data: dict) -> dict:
-    """Помощник: декодирует bytes → str (redis-py по умолчанию отдаёт bytes)"""
+    """Декодировать словарь, возвращаемый redis.hgetall().
+
+    Redis клиент может возвращать ключи и значения в виде bytes — этот
+    хелпер переводит их в строки.
+
+    Args:
+        raw_data (dict): Сырые данные из Redis.
+
+    Returns:
+        dict: Декодированный словарь str->str.
+    """
     decoded = {}
     for k, v in raw_data.items():
         key = k.decode("utf-8") if isinstance(k, bytes) else k
@@ -25,9 +41,14 @@ def _decode_redis_hash(raw_data: dict) -> dict:
 
 @shared_task(bind=True, name="generate_post", max_retries=2)
 def generate_post_task(self, filtered_key: str):
-    """
-    Генерация AI-поста.
-    Всегда возвращает int: 1 = успех, 0 = провал (чтобы sum() в pipeline не падал).
+    """Celery task: сгенерировать пост по отфильтрованной новости.
+
+    Args:
+        self: Celery task instance (bind=True).
+        filtered_key (str): Ключ в Redis для отфильтрованной новости.
+
+    Returns:
+        int: 1 при успешной генерации, 0 при ошибке/отсутствии данных.
     """
     redis = get_sync_redis()
 

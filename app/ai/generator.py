@@ -1,3 +1,9 @@
+"""Интеграция с AI для генерации контента постов.
+
+Модуль обращается к API OpenAI (через клиент openai.OpenAI) и формирует
+ответ в виде схемы GenerateResponse.
+"""
+
 from app.config import settings
 from app.schemas.generate import GenerateResponse
 from app.utils.logging import get_logger
@@ -7,8 +13,18 @@ logger = get_logger(__name__)
 
 
 def ai_generate_post(title: str, summary: str) -> GenerateResponse:
-    """
-    Возвращает (новый_заголовок, сгенерированный_пост)
+    """Сгенерировать пост и заголовок на основе title и summary.
+
+    Args:
+        title (str): Оригинальный заголовок новости.
+        summary (str): Краткое содержание новости.
+
+    Returns:
+        GenerateResponse: Объект со сгенерированными полями original_title, new_title и generated_post.
+
+    Raises:
+        ValueError: Если title и summary пусты.
+        Exception: Пробрасывает ошибки клиента OpenAI при неудаче запроса.
     """
     if not title.strip() + summary.strip():
         raise ValueError("Title или summary обязательны")

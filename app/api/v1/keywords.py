@@ -1,3 +1,8 @@
+"""API endpoints для управления ключевыми словами фильтрации.
+
+Позволяет получить список ключевых слов, создать/обновить/удалить слово.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.dependencies import get_redis
@@ -23,7 +28,13 @@ async def list_keywords(
         limit: int = Query(50, ge=1, le=500, description="Максимум элементов"),
         redis=Depends(get_sync_redis),
 ):
-    """Получить список ключевых слов"""
+    """Получить список ключевых слов.
+
+    Args:
+        skip (int): Пропустить N элементов.
+        limit (int): Максимальное число возвращаемых элементов.
+        redis: Синхронный клиент Redis (через Depends).
+    """
     logger.debug(f"Запрос списка ключевых слов: {skip}, {limit}")
 
     try:
@@ -40,7 +51,10 @@ async def list_keywords(
 
 @router.get("/{keyword}", response_model=KeywordOut)
 async def get_keyword(keyword: str, redis=Depends(get_redis)):
-    """Получить одно ключевое слово по его значению"""
+    """Получить одно ключевое слово по его значению.
+
+    Возвращает 404 если слово не найдено.
+    """
 
     logger.debug(f"Запрос ключевого слова: {keyword}")
 
@@ -53,6 +67,10 @@ async def get_keyword(keyword: str, redis=Depends(get_redis)):
 
 @router.post("/", response_model=KeywordOut, status_code=201)
 async def create_keyword(data: KeywordCreate, redis=Depends(get_redis)):
+    """Создать новое ключевое слово.
+
+    Возвращает 409 если такое слово уже существует.
+    """
     keyword = data.keyword.strip()
     if not keyword:
         raise HTTPException(422, "Keyword cannot be empty")
@@ -76,7 +94,10 @@ async def update_keyword(
         data: KeywordUpdate,
         redis=Depends(get_redis),
 ):
-    """Обновить существующее ключевое слово word на new_word (заменить слово)"""
+    """Обновить существующее ключевое слово word на new_word (заменить слово).
+
+    Проверяет существование исходного слова и конфликт с новым.
+    """
 
     if not data.keyword:
         raise HTTPException(422, "Nothing to update")
@@ -110,7 +131,10 @@ async def update_keyword(
 
 @router.delete("/{keyword}", status_code=204)
 async def delete_keyword(keyword: str, redis=Depends(get_redis)):
-    """Удалить ключевое слово"""
+    """Удалить ключевое слово.
+
+    Возвращает 204 при успешном удалении.
+    """
 
     logger.warning(f"Удаление ключевого слова: {keyword}")
 

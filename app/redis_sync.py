@@ -1,3 +1,11 @@
+"""Утилиты для работы с синхронным клиентом Redis.
+
+Этот модуль предоставляет ленивую инициализацию глобального синхронного
+Redis-клиента (`redis.Redis`) — удобна для использования в синхронных
+контекстах, например внутри Celery-задач. Клиент создаётся один раз и
+повторно возвращается при следующих вызовах.
+"""
+
 import redis
 from app.config import settings
 from app.utils.logging import get_logger
@@ -8,7 +16,21 @@ _sync_redis: redis.Redis | None = None
 
 
 def get_sync_redis() -> redis.Redis:
-    """Ленивая инициализация sync Redis-пула для Celery задач"""
+    """Вернуть глобальный синхронный Redis-клиент, инициализируя при необходимости.
+
+    Клиент создаётся лениво при первом вызове с настройками из `app.config.settings`.
+    При неудачном подключении функция логирует ошибку и выбрасывает `RuntimeError`.
+
+    Returns:
+        redis.Redis: Инициализированный клиент redis.
+
+    Raises:
+        RuntimeError: Если не удалось установить соединение с Redis.
+
+    Пример:
+        >>> r = get_sync_redis()
+        >>> r.ping()
+    """
     global _sync_redis
 
     if _sync_redis is None:

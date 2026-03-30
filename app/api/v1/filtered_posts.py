@@ -1,3 +1,5 @@
+"""API для доступа к отфильтрованным новостям."""
+
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from datetime import datetime
 

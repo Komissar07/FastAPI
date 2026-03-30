@@ -1,3 +1,9 @@
+"""Задачи Celery для парсинга новостей с веб-сайтов.
+
+Этот модуль содержит задачу `parse_site_task`, которая загружает RSS/страницы
+источника, извлекает новости и сохраняет их в Redis в виде «сырых» записей.
+"""
+
 from celery import shared_task
 from datetime import datetime
 
@@ -11,6 +17,17 @@ logger = get_logger(__name__)
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)
 def parse_site_task(self, source_name: str):
+    """Celery task: спарсить новости с сайта-источника и сохранить в Redis.
+
+    Args:
+        self: Celery task instance (передаётся автоматически при bind=True).
+        source_name (str): Имя источника, соответствующее ключу в Redis.
+
+    Returns:
+        int: Количество сохранённых новостей.
+
+    Повторные попытки выполняются автоматом через Celery (max_retries=3).
+    """
     redis = get_sync_redis()
     try:
         source_key = f"site_sources:{source_name}"

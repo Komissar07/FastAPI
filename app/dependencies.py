@@ -1,3 +1,10 @@
+"""Зависимости FastAPI: инициализация и получение пула Redis.
+
+Модуль предоставляет функцию `init_redis_pool`, которая создаёт асинхронный
+клиент Redis при старте приложения, и `get_redis` — зависимость для маршрутов
+FastAPI, возвращающую готовый клиент из `app.state`.
+"""
+
 import redis.asyncio as aioredis
 from fastapi import Request
 
@@ -12,7 +19,10 @@ redis: aioredis.Redis | None = None
 
 
 async def init_redis_pool() -> aioredis.Redis:
-    """Инициализация пула подключений к Redis (вызывается в lifespan)"""
+    """Инициализация пула подключений к Redis (вызывается в lifespan).
+
+    Возвращает асинхронный клиент Redis, готовый к использованию в обработчиках.
+    """
 
     url = settings.redis_url
     logger.debug(f"Инициализация Redis пула: {url}")
@@ -42,6 +52,11 @@ async def init_redis_pool() -> aioredis.Redis:
 
 
 async def get_redis(request: Request) -> aioredis.Redis:
+    """FastAPI dependency: вернуть подключение Redis из состояния приложения.
+
+    Raises:
+        RuntimeError: если Redis не инициализирован.
+    """
     redis = getattr(request.app.state, "redis", None)
     if redis is None:
         raise RuntimeError("Redis is not initialized")

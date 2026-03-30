@@ -1,3 +1,5 @@
+"""API для ручной генерации и просмотра сгенерированных постов."""
+
 from fastapi import APIRouter, HTTPException, status, Query, Depends
 from starlette.concurrency import run_in_threadpool
 
@@ -15,8 +17,10 @@ router = APIRouter(prefix="/generate", tags=["generate"])
 
 @router.post("/", response_model=GenerateResponse, status_code=200)
 async def manual_generate(request: GenerateRequest):
-    """
-    Ручная генерация поста через AI (для тестов и отладки)
+    """Ручная генерация поста через AI (для тестов и отладки).
+
+    Принимает входные данные в виде заголовка и краткого содержания
+    и возвращает объект GenerateResponse.
     """
     logger.info(f"Ручная генерация запрошена: {request.title[:80]}...")
 

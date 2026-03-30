@@ -1,3 +1,9 @@
+"""Сервис применения фильтров к новостям.
+
+Модуль объединяет фильтр по ключевым словам и дедупликацию, а также
+сохранение отфильтрованных записей.
+"""
+
 from app.services.dedup_service import (
     generate_content_hash,
     is_duplicate,
@@ -7,8 +13,14 @@ from app.services.keyword_service import matches_keywords
 
 
 def process_posts(redis, news: dict) -> bool:
-    """
-    Возвращает True, если новость прошла фильтрацию и сохранена.
+    """Применить фильтры к новости и при успешной фильтрации сохранить её.
+
+    Args:
+        redis: Клиент Redis.
+        news (dict): Словарь новости с ключами 'title', 'summary', 'source', 'published_at'.
+
+    Returns:
+        bool: True если новость прошла фильтрацию и сохранена, False иначе.
     """
 
     # --- 1 фильтр по ключевым словам -------------------------------------

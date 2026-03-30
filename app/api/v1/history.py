@@ -1,3 +1,5 @@
+"""API для просмотра истории (например, истории дедупликации)."""
+
 from fastapi import APIRouter, Depends, Query
 from app.dependencies import get_redis
 from app.schemas.history import DupHistoryOut

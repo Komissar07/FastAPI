@@ -1,3 +1,9 @@
+"""Централизованные настройки приложения на базе Pydantic.
+
+Значения берутся из `local_settings.py` — в нём должны быть определены
+константы используемые проектом (ключи API, список источников и т.п.).
+"""
+
 from pydantic import BaseModel
 from local_settings import *  # noqa
 
@@ -14,6 +20,11 @@ except ImportError:
 
 
 class Settings(BaseModel):
+    """Pydantic-модель конфигурации приложения.
+
+    Атрибуты соответствуют значениям из local_settings.py и используются
+    по всему проекту через объект `settings`.
+    """
     tg_api_id: int = API_ID
     tg_api_hash: str = API_HASH
     tg_session: str = TG_SESSION

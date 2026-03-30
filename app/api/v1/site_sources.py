@@ -1,3 +1,9 @@
+"""API для управления сайт-источниками (CRUD).
+
+Позволяет перечислять, добавлять, обновлять и удалять сайт-источники,
+посредством записи в Redis.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.dependencies import get_redis
 from app.schemas.site_sources import SiteSourceCreate, SiteSourceUpdate, SiteSourceOut

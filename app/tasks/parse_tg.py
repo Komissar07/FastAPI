@@ -1,3 +1,10 @@
+"""Задачи Celery для парсинга новостей из Telegram-каналов.
+
+Содержит задачу `parse_tg_task`, которая читает последние сообщения указанного
+канала через Telethon (в модуле `app.news_parser.telegram`) и сохраняет
+их в Redis в виде «сырых» записей.
+"""
+
 from celery import shared_task
 from datetime import datetime
 
@@ -11,6 +18,15 @@ logger = get_logger(__name__)
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=30)
 def parse_tg_task(self, source_name: str):
+    """Celery task: спарсить новости из Telegram-источника и сохранить в Redis.
+
+    Args:
+        self: Celery task instance (передаётся автоматически при bind=True).
+        source_name (str): Имя Telegram-источника, соответствующее ключу в Redis.
+
+    Returns:
+        int: Количество сохранённых новостей.
+    """
     redis = get_sync_redis()
     try:
         source_key = f"tg_sources:{source_name}"

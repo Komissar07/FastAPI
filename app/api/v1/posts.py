@@ -1,3 +1,5 @@
+"""API для получения списка сырых новостей и истории постов."""
+
 from fastapi import APIRouter, Depends, Query, HTTPException, status
 from app.dependencies import get_redis
 from app.schemas.posts import PostsItemOut

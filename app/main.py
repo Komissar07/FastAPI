@@ -1,3 +1,9 @@
+"""HTTP-приложение FastAPI для управления потоками парсинга и публикации.
+
+Этот модуль создаёт экземпляр FastAPI, настраивает жизненный цикл приложения
+и регистрирует маршруты API версии v1.
+"""
+
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
@@ -13,8 +19,10 @@ from app.utils.initialization import initialize_default_settings
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """
-    Lifespan-события: запуск при старте / очистка при остановке
+    """Lifespan-хэндлер FastAPI: инициализация при старте и очистка при остановке.
+
+    Во время старта настраивается логирование, создаётся пул Redis и выполняется
+    инициализация дефолтных настроек приложения.
     """
     # --- Настройка логирования (один раз при старте) -------------------
     setup_logging()
@@ -68,6 +76,10 @@ app.include_router(generate.router, prefix="/api/v1", tags=["generate"])
 
 @app.get("/health", response_model=dict, tags=["system"])
 async def health_check(request: Request):
+    """Endpoint проверки состояния сервиса.
+
+    Возвращает статус подключения к Redis и общий health-статус.
+    """
     redis = getattr(request.app.state, "redis", None)
 
     redis_ok = False

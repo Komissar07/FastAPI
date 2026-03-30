@@ -1,3 +1,9 @@
+"""Сервис управления списком источников (сайты и Telegram).
+
+Функции этого модуля читают ключи из Redis и возвращают списки объектов схем
+`SiteSourceOut` и `TgSourceOut` для дальнейшего использования в приложении.
+"""
+
 from app.schemas.site_sources import SiteSourceOut
 from app.schemas.tg_sources import TgSourceOut
 from app.utils.logging import get_logger
@@ -6,6 +12,14 @@ logger = get_logger(__name__)
 
 
 def get_all_site_sources(redis) -> list[SiteSourceOut]:
+    """Считать все сайт-источники из Redis и вернуть их как список схем.
+
+    Args:
+        redis: Клиент Redis.
+
+    Returns:
+        list[SiteSourceOut]: Список источников сайтов с полями name, url и last_post_at.
+    """
     sources: list[SiteSourceOut] = []
 
     keys = redis.keys("site_sources:*")
@@ -31,6 +45,14 @@ def get_all_site_sources(redis) -> list[SiteSourceOut]:
 
 
 def get_all_tg_sources(redis) -> list[TgSourceOut]:
+    """Считать все Telegram-источники из Redis и вернуть их как список схем.
+
+    Args:
+        redis: Клиент Redis.
+
+    Returns:
+        list[TgSourceOut]: Список Telegram-источников с полями name и last_post_at.
+    """
     sources: list[TgSourceOut] = []
 
     keys = redis.keys("tg_sources:*")

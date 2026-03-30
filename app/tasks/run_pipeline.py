@@ -1,3 +1,15 @@
+"""Пайплайн задач Celery для парсинга, фильтрации, генерации и публикации.
+
+Этот модуль собирает отдельные Celery-задачи в единый workflow:
+- парсинг сайтов и Telegram-источников,
+- фильтрация собранных новостей,
+- генерация постов с помощью AI,
+- публикация в Telegram.
+
+Функции в модуле используются как callbacks для chord/group/chain и
+как вспомогательные утилиты для получения списка источников из Redis.
+"""
+
 from celery import shared_task, group, chord, chain
 from app.tasks.parse_sites import parse_site_task
 from app.tasks.parse_tg import parse_tg_task
@@ -8,12 +20,26 @@ from app.redis_sync import get_sync_redis
 
 
 def get_all_sites_names():
+    """Вернуть список имён всех сайтов-источников, зарегистрированных в Redis.
+
+    Возвращает список строк — имён источников, которые хранятся в ключах
+    с префиксом "site_sources:". Если ключи представлены в виде bytes,
+    имя корректно декодируется при дальнейшей обработке.
+
+    Returns:
+        list[str]: Список имён сайтов-источников.
+    """
     redis = get_sync_redis()
     keys = redis.keys("site_sources:*")
     return [key.split(":")[1] for key in keys]
 
 
 def get_all_tg_names():
+    """Вернуть список имён всех Telegram-источников, зарегистрированных в Redis.
+
+    Returns:
+        list[str]: Список имён Telegram-источников.
+    """
     redis = get_sync_redis()
     keys = redis.keys("tg_sources:*")
     return [key.split(":")[1] for key in keys]
@@ -21,6 +47,16 @@ def get_all_tg_names():
 
 # --- Основная функция pipeline, теперь без .get() ---
 def start_pipeline():
+    """Запустить пайплайн парсинга и обработки новостей.
+
+    Функция собирает задачи парсинга для всех доступных источников и
+    запускает их внутри Celery chord, чтобы по завершении всех задач
+    последовательно выполнить фильтрацию, генерацию и публикацию.
+
+    Returns:
+        celery.result.AsyncResult | None: Объект workflow или None при
+        отсутствии источников или задач для запуска.
+    """
     source_site_names = get_all_sites_names()
     source_tg_names = get_all_tg_names()
 
@@ -54,6 +90,15 @@ def start_pipeline():
 # --- Callback для генерации постов ---
 @shared_task
 def generate_all_posts(_):
+    """Celery-callback: запустить генерацию постов для всех отфильтрованных новостей.
+
+    Аргумент '_' присутствует потому, что функция используется как callback
+    в chord и получает результирующее значение от предыдущих задач, которое
+    здесь не требуется.
+
+    Returns:
+        int: Количество запущенных задач генерации.
+    """
     redis = get_sync_redis()
     filtered_keys = redis.keys("news:filtered:*")
 
@@ -77,6 +122,15 @@ def generate_all_posts(_):
 # --- Callback для публикации постов ---
 @shared_task
 def publish_all_posts(_):
+    """Celery-callback: опубликовать все сгенерированные посты в Telegram.
+
+    Аргумент '_' присутствует потому, что функция используется как callback
+    в chord и получает результирующее значение от предыдущих задач, которое
+    здесь не требуется.
+
+    Returns:
+        int: Количество запущенных задач публикации.
+    """
     redis = get_sync_redis()
     generated_keys = redis.keys("news:generated:*")
 
@@ -100,4 +154,8 @@ def publish_all_posts(_):
 # --- Celery задача для Beat ---
 @shared_task
 def run_pipeline_task():
+    """Celery task для запуска пайплайна вручную через планировщик (Beat).
+
+    Вызывает `start_pipeline()` и не возвращает значимых значений.
+    """
     start_pipeline()

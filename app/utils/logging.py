@@ -1,3 +1,10 @@
+"""Утилиты настройки логирования для проекта.
+
+Содержит функцию `setup_logging` для конфигурирования корневого логгера и
+`get_logger` для получения логгера по имени (с автоматическим определением
+имени вызывающего модуля при отсутствии аргумента).
+"""
+
 import logging
 import sys
 from typing import Optional
@@ -6,7 +13,11 @@ from app.config import settings
 
 
 def setup_logging() -> None:
-    """Настраивает корневой логгер. Вызывать один раз при старте приложения."""
+    """Настроить корневой логгер приложения.
+
+    Вызывать один раз при старте процесса (например, в `main`), чтобы задать
+    формат сообщений и уровень логирования из настроек.
+    """
     level_name = settings.log_level.upper()
     log_level = getattr(logging, level_name, logging.INFO)
 
@@ -39,6 +50,17 @@ def setup_logging() -> None:
 
 
 def get_logger(name: Optional[str] = None) -> logging.Logger:
+    """Вернуть экземпляр logging.Logger.
+
+    Если `name` не указан, функция пытается определить имя вызывающего модуля
+    и вернуть логгер с этим именем.
+
+    Args:
+        name (Optional[str]): Имя логгера. По умолчанию определяется автоматически.
+
+    Returns:
+        logging.Logger: Экземпляр логгера.
+    """
     if name is None:
         import inspect
         frame = inspect.currentframe()

@@ -1,3 +1,9 @@
+"""Задача фильтрации новостей.
+
+Модуль отвечает за отбор сырых новостей по ключевым словам и дедупликацию.
+Отфильтрованные записи сохраняются в Redis с префиксом `news:filtered:`.
+"""
+
 import hashlib
 from celery import shared_task
 
@@ -13,10 +19,15 @@ DUP_TTL = 7 * 24 * 60 * 60  # 1 неделя для индекса хешей
 
 @shared_task(bind=True, name="filter_posts", max_retries=2)
 def filter_posts_task(self, previous_results: list | None = None):
-    """
-    Задача фильтрации сырых новостей.
-    Берёт новости из news:raw:*, фильтрует по ключевым словам и дедупликации,
-    сохраняет отфильтрованные в news:filtered:*
+    """Celery task: фильтровать сырые новости и сохранять отфильтрованные.
+
+    Args:
+        self: Celery task instance (передаётся автоматом при bind=True).
+        previous_results (list | None): Результат предыдущей группы/chain,
+            обычно не используется в этой задаче.
+
+    Returns:
+        int: Количество сохранённых в `news:filtered:*` записей.
     """
 
     redis = get_sync_redis()

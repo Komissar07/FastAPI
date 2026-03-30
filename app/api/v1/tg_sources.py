@@ -1,3 +1,8 @@
+"""API для управления Telegram-источниками (CRUD).
+
+Эндпоинты оперируют ключами в Redis с префиксом `tg_sources:`.
+"""
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from starlette.concurrency import run_in_threadpool
 from app.dependencies import get_redis

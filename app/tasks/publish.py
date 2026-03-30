@@ -1,3 +1,9 @@
+"""Задачи публикации в Telegram.
+
+Содержит задачу `publish_to_telegram_task`, которая отправляет сгенерированный
+пост в Telegram и помечает запись в Redis как опубликованную.
+"""
+
 import time
 from celery import shared_task
 
@@ -9,7 +15,11 @@ logger = get_logger(__name__)
 
 
 def _decode_hash(data: dict) -> dict:
-    """Декодирует bytes-ключи и значения из redis hgetall"""
+    """Декодировать словарь, возвращаемый redis.hgetall().
+
+    Redis может отдавать ключи/значения в виде bytes — функция возвращает
+    словарь с декодированными строками.
+    """
     if not data:
         return {}
     return {
@@ -21,6 +31,15 @@ def _decode_hash(data: dict) -> dict:
 
 @shared_task(bind=True, max_retries=3, name="publish_to_telegram")
 def publish_to_telegram_task(self, generated_key: str):
+    """Celery task: опубликовать сгенерированный пост в Telegram.
+
+    Args:
+        self: Celery task instance (передаётся автоматически при bind=True).
+        generated_key (str): Ключ в Redis для сгенерированного поста.
+
+    Returns:
+        int: 1 при успешной публикации, 0 при ошибке или отсутствии данных.
+    """
     redis = get_sync_redis()
 
     try:

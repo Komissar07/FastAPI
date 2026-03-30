@@ -1,21 +1,26 @@
-from pydantic import BaseModel, Field, HttpUrl
+"""Pydantic-схемы для представления Telegram-источников."""
+
+from typing import Annotated
+
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 
 class TgSourceBase(BaseModel):
-    name: str = Field(..., min_length=1, max_length=100, strip_whitespace=True)
+    """Базовая схема Telegram-источника (имя канала)."""
+    name: Annotated[str, Field(..., min_length=1, max_length=100)]
 
 
 class TgSourceCreate(TgSourceBase):
-    """Схема для добавления нового источника"""
+    """Схема для создания нового Telegram-источника."""
     pass
 
 
 class TgSourceUpdate(BaseModel):
-    """Схема для обновления источника"""
+    """Схема для частичного обновления Telegram-источника."""
     name: str | None = Field(None, min_length=1, max_length=100)
 
 
 class TgSourceOut(TgSourceBase):
-    """Схема для вывода источника"""
+    """Схема ответа для Telegram-источника с опциональной датой последнего поста."""
     last_post_at: datetime | None = None

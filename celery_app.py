@@ -1,3 +1,9 @@
+"""Конфигурация Celery-приложения и расписание Beat.
+
+Здесь создаётся глобальный объект `celery_app` с настройками broker/backend
+и списком модулей с задачами, которые нужно импортировать.
+"""
+
 from celery import Celery
 from celery.schedules import crontab
 from app.config import settings

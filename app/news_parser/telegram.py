@@ -1,3 +1,5 @@
+"""Парсер сообщений из Telegram-каналов с помощью Telethon."""
+
 import asyncio
 from telethon import TelegramClient
 from telethon.sessions import StringSession
@@ -8,6 +10,15 @@ logger = get_logger(__name__)
 
 
 def pars_tg_channel(channel: str):
+    """Получить последние сообщения из Telegram-канала.
+
+    Args:
+        channel (str): Название/идентификатор канала (например, '@somechannel').
+
+    Returns:
+        list[dict]: Список сообщений в формате, совместимом с парсингом сайтов:
+            каждый элемент содержит 'title', 'link', 'summary', 'published_at'.
+    """
     async def _parse():
         async with TelegramClient(StringSession(settings.tg_session), settings.tg_api_id, settings.tg_api_hash) as client:
             posts = []
