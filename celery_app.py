@@ -1,4 +1,5 @@
 from celery import Celery
+from celery.schedules import crontab
 from app.config import settings
 
 celery_app = Celery(
@@ -12,6 +13,7 @@ celery_app = Celery(
         "app.tasks.filter",
         "app.tasks.generate",
         "app.tasks.publish",
+        "app.tasks.run_pipeline",
     ],
 
 )
@@ -25,3 +27,10 @@ celery_app.conf.update(
     worker_prefetch_multiplier=1,
     task_acks_late=True,
 )
+
+celery_app.conf.beat_schedule = {
+    "run-pipeline-every-30-minute": {
+        "task": "app.tasks.run_pipeline.run_pipeline_task",
+        "schedule": crontab(minute="*/30"),  # запуск каждые полчаса
+    },
+}
