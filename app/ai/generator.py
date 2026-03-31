@@ -52,9 +52,7 @@ def ai_generate_post(title: str, summary: str) -> GenerateResponse:
             )
 
             generated_text = response.output[0].content[0].text
-            print(generated_text)
             lines = generated_text.strip().split("---", 1)
-            print(lines)
             new_title = lines[0].strip() if lines else title
             post_text = lines[1].strip() if len(lines) > 1 else generated_text
 
