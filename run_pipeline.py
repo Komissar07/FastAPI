@@ -83,47 +83,47 @@ def main():
         except Exception as e:
             print(f"Ошибка при генерации: {type(e).__name__}: {e}")
 
-            # --- Запуск публикации в Telegram --------------------------------
-            print("Запуск публикации в Telegram...")
+    # --- Запуск публикации в Telegram --------------------------------
+    print("Запуск публикации в Telegram...")
 
-            redis = get_sync_redis()
-            generated_keys = redis.keys("news:generated:*")
+    redis = get_sync_redis()
+    generated_keys = redis.keys("news:generated:*")
 
-            if not generated_keys:
-                print("Нет сгенерированных постов для публикации")
+    if not generated_keys:
+        print("Нет сгенерированных постов для публикации")
+    else:
+        unpublished_keys = []
+        for raw_key in generated_keys:
+            key_str = raw_key.decode("utf-8") if isinstance(raw_key, bytes) else raw_key
+
+            data = redis.hgetall(raw_key)  # data содержит bytes
+
+            published_flag = data.get(b"is_published") or data.get("is_published")
+            if published_flag is None:
+                is_published = False
             else:
-                unpublished_keys = []
-                for raw_key in generated_keys:
-                    key_str = raw_key.decode("utf-8") if isinstance(raw_key, bytes) else raw_key
+                flag_str = str(published_flag).strip().lower()
+                is_published = flag_str in ("1", "true", "yes")
 
-                    data = redis.hgetall(raw_key)  # data содержит bytes
+            if not is_published:
+                unpublished_keys.append(key_str)
 
-                    published_flag = data.get(b"is_published") or data.get("is_published")
-                    if published_flag is None:
-                        is_published = False
-                    else:
-                        flag_str = str(published_flag).strip().lower()
-                        is_published = flag_str in ("1", "true", "yes")
+        if not unpublished_keys:
+            print("Все сгенерированные посты уже опубликованы ранее.")
+        else:
+            print(f"Найдено неопубликованных постов: {len(unpublished_keys)}")
 
-                    if not is_published:
-                        unpublished_keys.append(key_str)
+            publish_group = group(
+                publish_to_telegram_task.s(key)
+                for key in unpublished_keys
+            )
 
-                if not unpublished_keys:
-                    print("Все сгенерированные посты уже опубликованы ранее.")
-                else:
-                    print(f"Найдено неопубликованных постов: {len(unpublished_keys)}")
-
-                    publish_group = group(
-                        publish_to_telegram_task.s(key)
-                        for key in unpublished_keys
-                    )
-
-                    try:
-                        publish_results = publish_group.apply_async().get(timeout=300)
-                        total_published = sum(x or 0 for x in publish_results)
-                        print(f"Публикация завершена. Успешно опубликовано: {total_published} постов")
-                    except Exception as e:
-                        print(f"Ошибка при публикации: {type(e).__name__}: {e}")
+            try:
+                publish_results = publish_group.apply_async().get(timeout=300)
+                total_published = sum(x or 0 for x in publish_results)
+                print(f"Публикация завершена. Успешно опубликовано: {total_published} постов")
+            except Exception as e:
+                print(f"Ошибка при публикации: {type(e).__name__}: {e}")
 
 
 if __name__ == "__main__":
